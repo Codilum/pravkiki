@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ title }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css" />
+    <link rel="stylesheet" type="text/css"
+        href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css" />
+    <!-- Подключаем Quill -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.1/min/moment.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.1/locale/ru.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-title">
+            <div class="breadcrumb-item" data-level="sites">
+                <a href="/">Главная</a>
+                <div class="breadcrumb-dropdown"></div>
+            </div>
+            &gt;
+            <div class="breadcrumb-item" data-level="sites">
+                <a href="/phrases/{{site_id}}">{{site_name}}</a>
+                <div class="breadcrumb-dropdown"></div>
+            </div>
+            &gt;
+            <div class="breadcrumb-item" data-level="phrases" data-site-id="{{site_id}}">
+                <a href="/phraseDetails/{{phrase_id}}">{{phrase_text}}</a>
+                <div class="breadcrumb-dropdown"></div>
+            </div>
+        </div>
+        <div>
+            <a href="{{ url_for('auth.logout') }}">
+                <button class="header-btn">
+                    <i class="fas fa-sign-out-alt"> выход</i>
+                </button>
+            </a>
+        </div>
+    </header>
+    <!-- Breadcrumbs Section -->
+    <div class="main-container">
+        <div class="info-block block">
+            <div style="display: flex; justify-content: space-between">
+                <h3>детали по фразе " {{ phrase_text }} "</h3>
+                <div>
+                    <button id="togglePhraseStatusBtn" class="status-btn">
+                        Сменить статус
+                    </button>
+                    <span id="phraseStatus"></span>
+                </div>
+            </div>
+            <br />
+
+            <!-- Кнопки выбора интервала -->
+            <div id="intervalButtons" class="interval-buttons">
+                <label style="margin-right: 15px">интервал:</label>
+                <button class="interval-btn" data-interval="month">месяц</button>
+                <button class="interval-btn" data-interval="year">год</button>
+                <button class="interval-btn" data-interval="all_time">все время</button>
+            </div>
+            <div id="chartContainer" class="chart-container">
+                <div id="positionChart" style="min-width: 100%; width: 1400px; height: 400px"></div>
+            </div>
+
+            <h4>история кликов</h4>
+            <div class="view-block" style="margin-bottom: 10px">
+                <div class="view-column"><strong>дата изменения</strong></div>
+                <div class="view-column"><strong>до</strong></div>
+                <div class="view-column"><strong>после</strong></div>
+                <div class="view-column"><strong>изменение</strong></div>
+            </div>
+            <div id="phraseDetailBlocksContainer" class="views-blocks-container">
+                <!-- Блоки просмотры будут генерироваться сюда -->
+            </div>
+            <br /><br />
+            <p class="budget-link" onclick="showBudgetDetailPopup()">Финансовый отчет</p>
+        </div>
+    </div>
+    <div id="budgetDetailPopup" class="popup" style="display: none">
+        <div class="popup-content">
+            <div id="budgetDetailsContainer" class="budget-table">
+                <!-- Добавим кнопки для фильтрации -->
+                <div id="budgetFilterButtons" class="filter-buttons">
+                    <div style="margin-bottom: 5px">
+                        <label style="margin-right: 5px">Фильтровать по:</label>
+                        <button class="filter-btn" data-interval="day">Сутки</button>
+                        <button class="filter-btn" data-interval="week">Неделя</button>
+                        <button class="filter-btn" data-interval="two_weeks">Две недели</button>
+                        <button class="filter-btn" data-interval="month">Месяц</button><br />
+                    </div>
+                    <label style="margin-right: 5px">Период:</label>
+                    <input class="filter-input" type="date" id="startDate" />
+                    <input class="filter-input" type="date" id="endDate" />
+                    <button id="filterByDateBtn">Применить</button>
+                </div>
+                <br />
+                <table id="budgetDetailsTable">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Сумма</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Данные бюджета будут добавлены сюда -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <!-- Скрытое поле для phraseId -->
+    <input type="hidden" id="phraseId" value="{{ phrase_id }}" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/3.0.4/socket.io.js"
+        integrity="sha512-aMGMvNYu8Ue4G+fHa359jcPb1u+ytAF+P2SCb+PxrjCdO3n3ZTxJ30zuH39rimUggmTwmh2u7wvQsDTHESnmfQ=="
+        crossorigin="anonymous"></script>
+    <script src="{{ url_for('static', filename='js/phraseDetail.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/breadcrumbs.js') }}"></script>
+    <script>
+        window.role = "{{ role }}";
+        window.username = "{{ username }}";
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ title }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css" />
+    <link rel="stylesheet" type="text/css"
+        href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css" />
+    <!-- Подключаем Quill -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-title">
+            <div class="breadcrumb-item" data-level="sites">
+                <a href="/">Главная</a>
+                <div class="breadcrumb-dropdown"></div>
+            </div>
+        </div>
+        <!-- <nav class="breadcrumb">
+        <a href="#">Главная</a> &gt; <a href="#">Проекты</a> &gt;
+        <span>Проект</span>
+      </nav> -->
+        <div class="header-menu">
+            {% if role in ['admin', 'manager'] %}
+            <a href="{{ url_for('user_dashboard') }}">
+                <button class="header-btn">
+                    <i class="fas fa-user-cog"></i>
+                    пользователи
+                </button>
+            </a>
+            {% endif %}
+            {% if role == 'admin' %}
+            <button onclick="showTokenPopup()" class="header-btn">
+                <i class="fa-solid fa-code"></i> измен. токен
+            </button>
+            <a href="/phrasesAnalyze">
+                <button class="header-btn"><i class="fas fa-folder"></i> анализ фраз</button>
+            </a>
+            <a href="/report">
+                <button class="header-btn"><i class="fas fa-envelope"></i> отчеты</button>
+            </a>
+
+            {% endif %} {% if role == 'user' or role == 'manager' %}
+            <button class="header-btn">
+                <i id="userBalance" class="far fa-credit-card"> 0 руб.</i>
+            </button>
+            {% endif %}
+            <a href="{{ url_for('auth.logout') }}">
+                <button class="header-btn">
+                    <i class="fas fa-sign-out-alt"> выход</i>
+                </button>
+            </a>
+        </div>
+    </header>
+    <!-- Breadcrumbs Section -->
+    <div class="main-container">
+        <div class="info-block block">
+            <div style="display: flex; justify-content: space-between">
+                <h2>сайты:</h2>
+                <p>
+                    всего: <span class="label" id="siteCount">0</span>
+                    {% if role == 'admin' %}
+                    <button class="site-btn" id="addSiteBtn">добавить</button>
+                    {% endif %}
+                </p>
+            </div>
+            <div class="site-block" style="margin-bottom: 10px">
+                <div class="site-column"><strong>адрес сайта</strong></div>
+                <div class="site-column"><strong>услуга</strong></div>
+                <div class="site-column"><strong>регион</strong></div>
+                <div class="site-column site-column-budget"><strong>цена</strong></div>
+                <div class="site-actions">
+                    <strong>действия:</strong>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                </div>
+            </div>
+            <div id="siteBlocksContainer" class="site-blocks-container">
+                <!-- Блоки сайтов будут генерироваться сюда -->
+            </div>
+        </div>
+    </div>
+    <!-- Всплывающее окно для добавления сайта -->
+    <div id="addSitePopup" class="popup" style="display: none">
+        <div class="popup-content">
+            <form id="addSiteForm">
+                <label for="siteName">название:</label>
+                <input type="text" id="siteName" name="siteName" required />
+                &nbsp;
+                <label for="service">услуга:</label>
+                <select id="service" name="service" required>
+                    <option value="продвижение">продвижение</option>
+                    <option value="скрутка CTR">скрутка CTR</option>
+                    <option value="подсказки">подсказки</option>
+                    <option value="склик">склик</option>
+                </select>
+                &nbsp;
+                <label for="region">регион:</label>
+                <select id="region" name="region" required>
+                    <option value="MSK">MSK</option>
+                    <option value="SPB">SPB</option>
+                </select>
+                <button type="submit" style="margin-left: 70px">добавить</button>
+            </form>
+        </div>
+    </div>
+    <div id="editSitePopup" class="popup" style="display: none">
+        <div class="popup-content">
+            <form id="editSiteForm">
+                <label for="editSiteName">название:</label>
+                <input type="text" id="editSiteName" name="editSiteName" required />
+
+                <label for="editService">услуга:</label>
+                <select id="editService" name="editService" required>
+                    <option value="продвижение">продвижение</option>
+                    <option value="скрутка CTR">скрутка CTR</option>
+                    <option value="подсказки">подсказки</option>
+                    <option value="склик">склик</option>
+                </select>
+                <label for="editRegion">регион:</label>
+                <select id="editRegion" name="editRegion" required>
+                    <option value="MSK">MSK</option>
+                    <option value="SPB">SPB</option>
+                </select>
+                <input type="hidden" id="editSiteId" name="editSiteId" />
+                <button type="submit" style="margin-left: 110px">изменить</button>
+            </form>
+        </div>
+    </div>
+    <div id="confirmDeletePopup" class="popup" style="display: none">
+        <div class="popup-content">
+            <p>
+                вы уверены, что хотите удалить этот сайт?&nbsp;&nbsp;&nbsp;&nbsp;<button id="confirmDeleteBtn">
+                    да</button>&nbsp;&nbsp;&nbsp;<button id="cancelDeleteBtn">нет</button>
+            </p>
+        </div>
+    </div>
+    <!-- Всплывающее окно для ввода бюджета -->
+    <div id="budgetPopup" class="popup" style="display: none">
+        <div class="popup-content">
+            <form id="budgetForm">
+                <label for="totalBudget">цена за день:</label>
+                <input type="number" id="totalBudget" name="totalBudget" required />
+                <label for="phraseBudget">цена за клик:</label>
+                <input type="number" id="phraseBudget" name="phraseBudget" required />
+                <input type="hidden" id="siteIdForBudget" name="siteIdForBudget" />
+                <button type="submit" style="margin-left: 170px">установить</button>
+            </form>
+        </div>
+    </div>
+    <!-- Всплывающее окно для ввода токена -->
+    <div id="tokenPopup" class="popup" style="display: none">
+        <div class="popup-content">
+            <form id="tokenForm">
+                <label for="tokenValue">токен:</label>
+                <input type="text" id="tokenValue" name="tokenValue" style="max-width: 500px; width: 500px" required />
+                <button type="submit" style="margin-left: 20px">установить</button>
+            </form>
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/3.0.4/socket.io.js"
+        integrity="sha512-aMGMvNYu8Ue4G+fHa359jcPb1u+ytAF+P2SCb+PxrjCdO3n3ZTxJ30zuH39rimUggmTwmh2u7wvQsDTHESnmfQ=="
+        crossorigin="anonymous"></script>
+    <script src="{{ url_for('static', filename='js/index.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/breadcrumbs.js') }}"></script>
+    <script>
+        window.role = "{{ role }}";
+        window.username = "{{ username }}";
+        const role = "{{ role }}"; // Убедитесь, что роль правильно передана в шаблон
+        const username = "{{ username }}"; // Убедитесь, что ID пользователя правильно передан в шаблон
+    </script>
+</body>
+
+</html>

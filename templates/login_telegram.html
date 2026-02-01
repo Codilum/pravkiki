@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ title }}</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/telegram_login.css') }}"
+    />
+  </head>
+  <body>
+    <div class="telegram-login-card">
+      <div class="telegram-login-header">
+        <div class="telegram-icon"><img src="https://static.vecteezy.com/system/resources/thumbnails/016/716/472/small/telegram-icon-free-png.png" alt="" class="" style="width: 48px; height: auto;;"></div>
+        <h1>Вход в личный кабинет</h1>
+      </div>
+      <p class="telegram-login-text">
+        Напишите в Telegram
+        <a href="https://t.me/ticket_stars_bot" target="_blank" rel="noopener noreferrer">
+          @ticket_stars_bot
+        </a>
+        «/start» и введите полученный код:
+      </p>
+      <div class="code-inputs" data-code-inputs>
+        <input class="code-input" inputmode="numeric" maxlength="1" />
+        <input class="code-input" inputmode="numeric" maxlength="1" />
+        <input class="code-input" inputmode="numeric" maxlength="1" />
+        <span class="code-separator">-</span>
+        <input class="code-input" inputmode="numeric" maxlength="1" />
+        <input class="code-input" inputmode="numeric" maxlength="1" />
+        <input class="code-input" inputmode="numeric" maxlength="1" />
+        <span class="code-separator">-</span>
+        <input class="code-input" inputmode="numeric" maxlength="1" />
+        <input class="code-input" inputmode="numeric" maxlength="1" />
+        <input class="code-input" inputmode="numeric" maxlength="1" />
+      </div>
+      <p class="telegram-error" data-error></p>
+      <button class="telegram-open" type="button" data-submit-code>
+        Открыть в Telegram
+      </button>
+      <a class="telegram-back" href="{{ url_for('auth.login') }}">Вернуться на вход</a>
+    </div>
+    <script src="{{ url_for('static', filename='js/telegram_login.js') }}"></script>
+  </body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ title }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css" />
+    <link rel="stylesheet" type="text/css"
+        href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css" />
+    <!-- Подключаем Quill -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    <!-- <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script> -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-title">
+            <div class="breadcrumb-item" data-level="sites">
+                <a href="/">Главная</a>
+                <div class="breadcrumb-dropdown"></div>
+            </div>
+            &gt;
+            <div class="breadcrumb-item">
+                <a href="{{ url_for('phrases_analyze') }}">анализ фраз</a>
+            </div>
+            &gt;
+            <div class="breadcrumb-item">
+                <a href="{{ url_for('phrase_analyzer') }}">анализатор фраз</a>
+            </div>
+        </div>
+        <div class="header-menu">
+            {% if role == 'admin' %}
+            <a href="{{ url_for('user_dashboard') }}">
+                <button class="header-btn">
+                    <i class="fas fa-user-cog"></i>
+                    пользователи
+                </button>
+            </a>
+            <a href="/phrasesAnalyze">
+                <button class="header-btn"><i class="fas fa-folder"></i> анализ фраз</button>
+            </a>
+            <a href="/report">
+                <button class="header-btn"><i class="fas fa-envelope"></i> отчеты</button>
+            </a>
+            {% endif %}
+            <a href="{{ url_for('auth.logout') }}">
+                <button class="header-btn">
+                    <i class="fas fa-sign-out-alt"> выход</i>
+                </button>
+            </a>
+        </div>
+    </header>
+    <!-- Breadcrumbs Section -->
+    <div class="main-container">
+        <div class="info-block block">
+            <div style="display: flex; justify-content: space-between">
+                <h2>проверка позиций сайта в яндексе:</h2>
+                <div style="
+                            display: flex;
+                            align-content: center;
+                            flex-direction: row;
+                            flex-wrap: nowrap;
+                            align-items: center;
+                            justify-content: space-between;
+                            gap: 15px;
+                        ">
+                </div>
+            </div>
+            <div class="input-form">
+                <form id="checkForm">
+                    <div class="form-grid">
+                        <!-- Первая строка - домен, регион, лимит -->
+                        <div class="form-group">
+                            <label for="domain">домен:</label>
+                            <input type="text" id="domain" name="domain" placeholder="example.ru" required />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="region">регион:</label>
+                            <select id="region" name="region">
+                                <option value="msk">MSK</option>
+                                <option value="spb">SPB</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="limit">макс. результатов:</label>
+                            <select id="limit" name="limit">
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="75">75</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Вторая строка - выбор ввода -->
+                    <div class="form-group input-type-selector">
+                        <label>ввод фраз:</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="inputType" value="file" checked />
+                                <span>загрузить файл</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="inputType" value="text" />
+                                <span>ввести текст</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Блоки ввода (файл/текст) -->
+                    <div class="form-group" id="fileInputRow">
+                        <div class="file-upload">
+                            <label for="phrasesFile">выберите файл (.txt):</label>
+                            <input type="file" id="phrasesFile" name="phrasesFile" accept=".txt" />
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="textInputRow" style="display: none;">
+                        <label for="phrasesText">введите фразы (каждая с новой строки):</label>
+                        <textarea id="phrasesText" name="phrasesText" rows="1" placeholder="фраза 1
+фраза 2
+фраза 3" style="width: 100%; min-height: 40px; resize: none; overflow: hidden;"></textarea>
+                    </div>
+
+                    <!-- Кнопки -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn primary">проверить</button>
+                        <button type="reset" class="btn secondary" id="resetBtn">сбросить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div id="project-controls" style="display: flex;justify-content: flex-end; display: none;">
+        <button id="addToProjectBtn" class="btn">Добавить в проект</button>
+    </div>
+    <div id="addPhrasesPopup" class="popup" style="display: none;">
+        <div class="popup-content">
+            <form id="addPhrasesForm">
+                <label for="siteSelect">Выберите сайт:</label>
+                <select id="siteSelect" name="siteId" required></select>
+
+                <button type="submit" style="margin-left: 70px">добавить</button>
+            </form>
+        </div>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/3.0.4/socket.io.js"
+        integrity="sha512-aMGMvNYu8Ue4G+fHa359jcPb1u+ytAF+P2SCb+PxrjCdO3n3ZTxJ30zuH39rimUggmTwmh2u7wvQsDTHESnmfQ=="
+        crossorigin="anonymous"></script>
+    <script src="{{ url_for('static', filename='js/phrase_analyzer.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/breadcrumbs.js') }}"></script>
+    <script>
+        window.role = "{{ role }}";
+        window.username = "{{ username }}";
+    </script>
+</body>
+
+</html>

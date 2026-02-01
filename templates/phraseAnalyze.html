@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ title }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.css" />
+    <link rel="stylesheet" type="text/css"
+        href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css" />
+    <!-- Подключаем Quill -->
+    <link href="https://cdn.quilljs.com/1.3.6/quill.snow.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+    <script src="https://cdn.quilljs.com/1.3.6/quill.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-title">
+            <div class="breadcrumb-item" data-level="sites">
+                <a href="/">Главная</a>
+                <div class="breadcrumb-dropdown"></div>
+            </div>
+            &gt;
+            <div class="breadcrumb-item">
+                <a href="{{ url_for('phrases_analyze') }}">анализ фраз</a>
+            </div>
+        </div>
+        <div class="header-menu">
+            {% if role == 'admin' %}
+            <a href="{{ url_for('user_dashboard') }}">
+                <button class="header-btn">
+                    <i class="fas fa-user-cog"></i>
+                    пользователи
+                </button>
+            </a>
+            <a href="/phrasesAnalyze">
+                <button class="header-btn"><i class="fas fa-folder"></i> анализ фраз</button>
+            </a>
+            <a href="/report">
+                <button class="header-btn"><i class="fas fa-envelope"></i> отчеты</button>
+            </a>
+
+            {% endif %}
+            <a href="{{ url_for('auth.logout') }}">
+                <button class="header-btn">
+                    <i class="fas fa-sign-out-alt"> выход</i>
+                </button>
+            </a>
+        </div>
+    </header>
+    <!-- Breadcrumbs Section -->
+    <div class="main-container">
+        <div class="info-block block">
+            <div style="display: flex; justify-content: space-between">
+                <h2>фразы:</h2>
+                <div style="
+                            display: flex;
+                            align-content: center;
+                            flex-direction: row;
+                            flex-wrap: nowrap;
+                            align-items: center;
+                            justify-content: space-between;
+                            gap: 15px;
+                        ">
+                    <p style="margin: 0px">
+                        всего:
+                        <span class="label" id="phrasesCount">0</span>
+                    </p>
+                    <div>
+                        <button id="sevenDaysFilter" class="status-btn">7 дней</button>
+                        <button id="tenDaysFilter" class="status-btn">10 дней</button>
+                    </div>
+
+                    <button id="downloadTable" class="btn">Скачать таблицу в XLSX</button>
+                    <a href="/phrase-analyzer" id="phraseAnalyzer" class="btn">Анализатор фраз</a>
+                </div>
+            </div>
+            <div class="phrases-block" style="margin-bottom: 10px; margin-top: 20px">
+                <div class="phrases-column"><strong>время</strong></div>
+                <div class="phrases-column"><strong>домен</strong></div>
+                <div class="phrases-column wide-column"><strong>ключевая фраза</strong></div>
+                <div class="phrases-column"><strong>система</strong></div>
+                <div class="phrases-column"><strong>позиция</strong></div>
+            </div>
+            <div id="phrasesBlocksContainer" class="phrases-blocks-container">
+                <!-- Блоки фраз будут генерироваться сюда -->
+            </div>
+        </div>
+        <div class="info-block block" style="margin-top: 20px;">
+            <div style="display: flex; justify-content: space-between">
+                <h2>Все фразы с деталями:</h2>
+                <div style="
+                            display: flex;
+                            align-content: center;
+                            flex-direction: row;
+                            flex-wrap: nowrap;
+                            align-items: center;
+                            justify-content: space-between;
+                            gap: 15px;
+                        ">
+                    <p style="margin: 0px">
+                        Всего:
+                        <span class="label" id="allPhrasesCount">0</span>
+                    </p>
+                    <button id="downloadAllTableTwo" class="btn">Скачать таблицу в XLSX</button>
+                </div>
+            </div>
+            <div class="phrases-block all-phrases-header" style="margin-bottom: 10px; margin-top: 20px">
+                <div class="phrases-column"><strong><input type="checkbox" id="selectAllPhrases"></strong></div>
+                <div class="phrases-column wide-column"><strong>Ключевая фраза</strong></div>
+                <div class="phrases-column"><strong>Сайт</strong></div>
+                <div class="phrases-column"><strong>Регион</strong></div>
+                <div class="phrases-column"><strong>Статус</strong></div>
+                <!-- Динамические столбцы дат будут добавлены через JavaScript -->
+            </div>
+            <div id="allPhrasesBlocksContainer" class="phrases-blocks-container">
+                <!-- Блоки фраз будут генерироваться сюда -->
+            </div>
+        </div>
+        <div class="info-block block" style="margin-top: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>График выбранных фраз</h2>
+                <button id="buildChartBtn" class="btn">Построить график</button>
+            </div>
+            <div id="combinedChartContainer" style="width: 100%; height: 400px; margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/3.0.4/socket.io.js"
+        integrity="sha512-aMGMvNYu8Ue4G+fHa359jcPb1u+ytAF+P2SCb+PxrjCdO3n3ZTxJ30zuH39rimUggmTwmh2u7wvQsDTHESnmfQ=="
+        crossorigin="anonymous"></script>
+    <script src="{{ url_for('static', filename='js/phrases_analyze.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/breadcrumbs.js') }}"></script>
+    <script>
+        window.role = "{{ role }}";
+        window.username = "{{ username }}";
+    </script>
+</body>
+
+</html>

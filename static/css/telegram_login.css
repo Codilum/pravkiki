@@ -1,0 +1,112 @@
+body {
+  font-family: "Montserrat", sans-serif;
+  background: radial-gradient(circle at top, #2d1245, #0b0610);
+  color: #f7f7fb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.telegram-login-card {
+  width: min(500px, 90vw);
+  background: rgba(20, 12, 35, 0.9);
+  border-radius: 24px;
+  padding: 40px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+
+.telegram-login-header h1 {
+  margin: 12px 0 0;
+  font-size: 22px;
+}
+
+.telegram-icon {
+  font-size: 36px;
+}
+
+.telegram-login-text {
+  margin: 16px 0 24px;
+  color: #cfc8e8;
+}
+
+.telegram-login-text a {
+  color: #6ec5ff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.code-inputs {
+  display: grid;
+  grid-template-columns: repeat(3, 48px) 16px repeat(3, 48px) 16px repeat(3, 48px);
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+}
+
+.code-input {
+  width: 48px;
+  height: 54px;
+  font-size: 24px;
+  text-align: center;
+  border-radius: 10px;
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  outline: none;
+}
+
+.code-input:focus {
+  border-color: #6ec5ff;
+  box-shadow: 0 0 0 2px rgba(110, 197, 255, 0.2);
+}
+
+.code-separator {
+  color: #6ec5ff;
+  font-weight: 700;
+}
+
+.telegram-open {
+  margin-top: 24px;
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 12px;
+  background: #2aabee;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.telegram-open:hover {
+  background: #1f93d1;
+}
+
+.telegram-back {
+  display: inline-block;
+  margin-top: 18px;
+  color: #a89fd1;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.telegram-error {
+  margin: 16px 0 0;
+  color: #ff8a8a;
+  min-height: 18px;
+  font-size: 14px;
+}
+
+@media (max-width: 520px) {
+  .code-inputs {
+    grid-template-columns: repeat(3, 40px) 12px repeat(3, 40px) 12px repeat(3, 40px);
+  }
+
+  .code-input {
+    width: 40px;
+    height: 48px;
+  }
+}
