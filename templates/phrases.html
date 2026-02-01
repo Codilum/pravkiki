@@ -67,14 +67,12 @@
                     <select class="filter-select" id="orderSelect">
                         <option class="sort-btn" value="default">стандарт</option>
                         <option class="sort-btn" value="alphabetical">По алфавиту</option>
+                        <option class="sort-btn" value="position-asc">Позиция ↑</option>
+                        <option class="sort-btn" value="position-desc">Позиция ↓</option>
                     </select>
                     <select class="filter-select" id="phraseSelect" onchange="selectPhrase()">
                         <option value="all">--Поиск--</option>
                         <!-- Опции с фразами будут добавлены здесь с помощью JavaScript -->
-                    </select>
-                    <select class="filter-select" id="positionSelect" onchange="filterPhrasesByPosition()">
-                        <option value="all">--Позиция--</option>
-                        <!-- Опции с позициями будут добавлены здесь с помощью JavaScript -->
                     </select>
                 </div>
             </div>

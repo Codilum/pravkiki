@@ -65,60 +65,6 @@ function selectPhrase() {
                 selectedValue === "all" || phraseText === selectedValue ? "flex" : "none";
         }
     });
-
-    // Reset position filter when search is used
-    document.getElementById("positionSelect").value = "all";
-}
-
-function loadPositionOptions(phrasesData) {
-    const select = document.getElementById("positionSelect");
-    const currentVal = select.value;
-    select.innerHTML = "<option value='all'>--Позиция--</option>";
-
-    const positions = new Set();
-    phrasesData.forEach((phrase) => {
-        if (phrase.last_analyze_position !== null) {
-            const displayPos =
-                phrase.last_analyze_position === 102 ? ">100" : phrase.last_analyze_position;
-            positions.add(displayPos);
-        }
-    });
-
-    const sortedPositions = Array.from(positions).sort((a, b) => {
-        if (a === ">100") return 1;
-        if (b === ">100") return -1;
-        return a - b;
-    });
-
-    sortedPositions.forEach((pos) => {
-        const option = document.createElement("option");
-        option.value = pos;
-        option.innerText = pos;
-        select.appendChild(option);
-    });
-
-    if (positions.has(currentVal)) {
-        select.value = currentVal;
-    }
-}
-
-function filterPhrasesByPosition() {
-    const select = document.getElementById("positionSelect");
-    const selectedValue = select.value;
-
-    const phrases = document.querySelectorAll(".phrase-block");
-    phrases.forEach((phrase, index) => {
-        const positionText = phrase.querySelector(".phrase-position").innerText;
-        if (index === 0) {
-            phrase.style.display = "flex";
-        } else {
-            phrase.style.display =
-                selectedValue === "all" || positionText === selectedValue ? "flex" : "none";
-        }
-    });
-
-    // Reset search filter when position is used
-    document.getElementById("phraseSelect").value = "all";
 }
 
 function autoResizeTextarea(element) {
@@ -468,7 +414,6 @@ function loadPhrases(siteId) {
 
             // Добавление опций после получения данных
             loadPhraseOptions(response.phrases);
-            loadPositionOptions(response.phrases);
         },
         error: function (error) {
             console.error("Ошибка при загрузке фраз:", error);

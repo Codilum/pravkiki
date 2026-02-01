@@ -666,6 +666,19 @@ def get_phrases(site_id):
     if sort_by == 'alphabetical':
         sorted_phrases = sorted(
             phrase_list, key=lambda x: x["phraseText"].lower())
+    elif sort_by == 'position-asc':
+        sorted_phrases = sorted(
+            phrase_list,
+            key=lambda x: (x["last_analyze_position"] is None, x["last_analyze_position"]),
+        )
+    elif sort_by == 'position-desc':
+        sorted_phrases = sorted(
+            phrase_list,
+            key=lambda x: (
+                x["last_analyze_position"] is None,
+                -(x["last_analyze_position"] or 0),
+            ),
+        )
     else:
         sorted_phrases = sorted(
             phrase_list, key=lambda x: x["last_view_date"], reverse=False)
